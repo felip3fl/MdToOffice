@@ -1,8 +1,4 @@
-﻿using MdToOffice.Models;
-using Microsoft.VisualBasic;
-using System;
-using System.Runtime.InteropServices.ComTypes;
-using System.Text;
+using MdToOffice.Models;
 using System.Windows.Forms;
 
 class Program
@@ -39,9 +35,8 @@ class Program
         }
 
         //CopiarHtmlParaClipboard(html);
-        //var MarkDown = File.ReadAllText("Mock\\fiapMarkDownExample1.md");
-
-        var markDownFromClipboard = Clipboard.GetText(TextDataFormat.Text);
+        var markDownFromClipboard = File.ReadAllText("Mock\\fiapMarkDownExample1.md");
+        //var markDownFromClipboard = Clipboard.GetText(TextDataFormat.Text);
         MarkDown markDown = new MarkDown();
 
         var HtmlConverted = markDown.ConverterParaHtml(markDownFromClipboard);
@@ -80,8 +75,15 @@ class Program
 
         CopiarHtmlParaClipboard(html);
 
-
         File.WriteAllText("Temp/index.html", html);
+
+        var downloadsPath = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+            "Downloads");
+        var fileName = $"MdToOffice_{DateTime.Now:yyyyMMdd_HHmmss}.docx";
+        var docxPath = Path.Combine(downloadsPath, fileName);
+        DocxWriter.Salvar(markDownFromClipboard, docxPath);
+        Console.WriteLine($"Arquivo gerado: {docxPath}");
     }
 
     static Config GetProfileConfig(RootConfig rootConfig, string profileName)
@@ -178,4 +180,5 @@ class Program
         return System.Text.RegularExpressions.Regex
             .Replace(html, "<.*?>", string.Empty);
     }
+
 }

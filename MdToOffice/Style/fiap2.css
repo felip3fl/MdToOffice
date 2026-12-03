@@ -15,11 +15,11 @@ h4 {
 }
 
 h1, h2, h3, h4 {
-    font-family: 'Calibri';
+    font-family: 'Arial';
     text-transform: uppercase;
     font-style: normal;
     font-weight: normal;
-    color: #ed135a;
+    color: #1c1c1c;
     margin-top: 30px;
 }
 
@@ -42,7 +42,7 @@ pre {
 }
 
 li::marker {
-    color: #ed135a !important;
+    color: #1c1c1c !important;
 }
 
 table {
@@ -57,29 +57,30 @@ table, th, td {
 }
 
 table {
-    
 }
 
 td {
-    border-bottom: 1px solid #C7CBCD;
 }
 
 th {
-    border-bottom: 1px solid #C7CBCD;
-    background-color: #ffffff;
-    color: #ed135a;
+    color: #1c1c1c;
     text-align: center;
     text-transform: uppercase;
     font-size: 11pt;
 }
 
 tr {
-    
     font-size: 9pt;
+    
 }
 
 
-
 p {
+    text-decoration: underline;
+    text-indent: 20px;
     text-align: justify;
+}
+
+.inpar {
+    background-color: #F5FAFC;
 }
