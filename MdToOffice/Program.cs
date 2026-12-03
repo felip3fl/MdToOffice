@@ -8,7 +8,7 @@ using System.Windows.Forms;
 class Program
 {
     [STAThread]
-    static void Main(string[] args)
+    static int Main(string[] args)
     {
         var version = System.Reflection.Assembly.GetExecutingAssembly()
             .GetName().Version?.ToString(3) ?? "1.0.0";
@@ -17,7 +17,10 @@ class Program
         var cssStyleCode = File.ReadAllText("Style\\oneNote.css");
         var configFile = File.ReadAllText("Config\\ConfigFile.json");
         var allProfileConfig = System.Text.Json.JsonSerializer.Deserialize<RootConfig>(configFile);
-        List<Config> profileConfig = [GetProfileConfig(allProfileConfig, "all")];
+        List<Config> profileConfig = [];
+        AdicionarPerfilSeExistir(profileConfig, allProfileConfig, "all");
+
+        string? caminhoArquivoArgumento = null;
 
         foreach (var item in args)
         {
@@ -25,26 +28,40 @@ class Program
             {
                 case "FIAP":
                     cssStyleCode = File.ReadAllText("Style\\fiap.css");
-                    profileConfig.Add(GetProfileConfig(allProfileConfig, item.ToUpper()));
+                    AdicionarPerfilSeExistir(profileConfig, allProfileConfig, item.ToUpper());
                     break;
                 case "FIAP2":
                     cssStyleCode = File.ReadAllText("Style\\fiap2.css");
-                    profileConfig.Add(GetProfileConfig(allProfileConfig, item.ToUpper()));
+                    AdicionarPerfilSeExistir(profileConfig, allProfileConfig, item.ToUpper());
                     break;
                 case "ABNT":
                     cssStyleCode = File.ReadAllText("Style\\abnt.css");
-                    profileConfig.Add(GetProfileConfig(allProfileConfig, item.ToUpper()));
+                    AdicionarPerfilSeExistir(profileConfig, allProfileConfig, item.ToUpper());
+                    break;
+                case "ONENOTE":
+                    cssStyleCode = File.ReadAllText("Style\\oneNote.css");
+                    AdicionarPerfilSeExistir(profileConfig, allProfileConfig, item.ToUpper());
+                    break;
+                default:
+                    caminhoArquivoArgumento = item;
                     break;
             }
         }
 
-        //CopiarHtmlParaClipboard(html);
-        //var MarkDown = File.ReadAllText("Mock\\fiapMarkDownExample1.md");
+        var entrada = ResolvedorDeEntrada.ObterEValidar(caminhoArquivoArgumento);
+        if (!entrada.Valido || string.IsNullOrEmpty(entrada.ConteudoMarkdown))
+        {
+            Console.Error.WriteLine($"[ERRO] {entrada.Mensagem}");
+            return 1;
+        }
 
-        var markDownFromClipboard = Clipboard.GetText(TextDataFormat.Text);
+        var origemDescricao = entrada.CaminhoArquivo is not null
+            ? $"Arquivo ({entrada.CaminhoArquivo})"
+            : "Clipboard";
+        Console.WriteLine($"[OK] Origem: {origemDescricao} | {entrada.Mensagem}");
+
         MarkDown markDown = new MarkDown();
-
-        var HtmlConverted = markDown.ConverterParaHtml(markDownFromClipboard);
+        var HtmlConverted = markDown.ConverterParaHtml(entrada.ConteudoMarkdown);
 
 
         string html = """
@@ -80,12 +97,27 @@ class Program
 
         CopiarHtmlParaClipboard(html);
 
-
+        Directory.CreateDirectory("Temp");
         File.WriteAllText("Temp/index.html", html);
+        Console.WriteLine("[OK] HTML convertido e copiado para a área de transferência.");
+
+        return 0;
     }
 
-    static Config GetProfileConfig(RootConfig rootConfig, string profileName)
+    static void AdicionarPerfilSeExistir(List<Config> destinos, RootConfig? rootConfig, string profileName)
     {
+        var perfil = GetProfileConfig(rootConfig, profileName);
+        if (perfil is not null)
+        {
+            destinos.Add(perfil);
+        }
+    }
+
+    static Config? GetProfileConfig(RootConfig? rootConfig, string profileName)
+    {
+        if (rootConfig?.Config is null)
+            return null;
+
         var profileConfig = rootConfig.Config.FirstOrDefault(c => c.Name.Equals(profileName, StringComparison.OrdinalIgnoreCase));
         return profileConfig;
     }
